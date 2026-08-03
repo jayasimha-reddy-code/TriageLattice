@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.pdf -text
+*.png -text
+triagelattice/static/vendor/** -text whitespace=-blank-at-eol

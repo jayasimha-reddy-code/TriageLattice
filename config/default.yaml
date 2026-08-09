@@ -1,0 +1,265 @@
+# TriageLattice — default configuration
+# Every value here can be overridden by environment variables (prefix SF_)
+# or by a user-supplied config file passed to the app (--config path).
+app:
+  name: TriageLattice
+  version: "1.0.0"
+  data_dir: data
+  db_path: data/triagelattice.db
+  audit_path: data/audit/audit_log.jsonl
+  asset_registry: config/assets.yaml
+  mitre_map: config/mitre_map.yaml
+
+# Hardware adaptation (NFR1).  The HardwareProfiler auto-detects available RAM
+# and the presence of a usable Docker daemon, then picks the richest profile
+# the machine can actually sustain.
+profile:
+  override: auto            # auto | CONSTRAINED | STANDARD | FULL | HIGH_END
+  thresholds_gb:
+    constrained: 8          #  < 8 GB  -> CONSTRAINED (alert-only, no graph ML)
+    standard: 14            #  < 14 GB -> STANDARD    (replay, full ML)
+    full: 24                #  < 24 GB -> FULL        (live Suricata via Docker)
+    high_end: 0             #  >= 24 GB -> HIGH_END   (GNN stretch goal eligible)
+  # The profile -> telemetry-source table is not configuration: it is the
+  # `HardwareProfile.telemetry_modes()` mapping in `triagelattice/hardware.py`,
+  # which the profiler applies after detection. Declaring it here as well would
+  # give an operator a setting that changes nothing.
+
+# Subsystem 1 — Predictive Engine
+predictive:
+  window_seconds: 300            # rolling feature window
+  # Node-observations required before the Isolation Forest is trusted. Each
+  # telemetry batch contributes one observation per active node, so ~60 is
+  # reached within a handful of batches on a small SME network. Until then the
+  # engine stays in bootstrap mode and raises incidents from severity and
+  # ATT&CK signal alone rather than inventing anomalies.
+  min_alerts_for_training: 60
+  batch_size: 40                 # alerts consumed per pipeline drain
+  contamination: 0.08            # expected anomaly fraction fed to the forest
+  n_estimators: 120
+  random_state: 1337
+  dynamic_threshold: true
+  score_threshold_quantile: 0.93 # dynamic threshold = this quantile of scores
+  score_threshold_min: 0.55      # floor, so a quiet network never self-alarms
+  bootstrap_warmup_batches: 2    # batches ingested before anomalies are emitted
+  graph:
+    edge_weight_decay: 0.995     # applied per batch to age out old flows
+    max_nodes: 4000              # constrains memory on CONSTRAINED profile
+    prune_isolated_after_batches: 40
+  dbscan:
+    eps: 0.55                    # in normalised (time, topology-distance) space
+    min_samples: 2
+    time_scale_seconds: 90       # 1 unit of DBSCAN distance == 90 s of drift
+    topology_hops: 3             # graph distance saturates at this many hops
+  clustering:
+    archive_below_severity: LOW  # isolated low-severity noise is archived only
+  mitre:
+    fallback_technique: T1595    # unmapped signatures -> Active Scanning
+
+# PolicyGuardian (Subsystem 2, Agent 6) — deterministic, fail-closed.
+# These are *parameters*.  The rules themselves are code (governance/rules.py)
+# and cannot be redefined by an LLM at runtime.
+policy:
+  fail_closed: true              # any internal error -> DENY, never APPROVE
+  max_blast_radius: 3            # above this -> ESCALATE (human required)
+  max_retries: 3                 # self-correction loop hard cap
+  action_cooldown_seconds: 120   # identical action+target re-proposal window
+  dedupe_pending_escalations: true  # one human task per action+target, not one per incident
+  escalation_reuse_window_seconds: 900  # reuse a recent decision instead of re-asking
+  management_subnet: 10.0.0.0/29 # TriageLattice's own control plane
+  protected_tags:                # never act on these without a human
+    - PRODUCTION_DB
+    - PRIMARY_ROUTER
+    - DOMAIN_CONTROLLER
+    - ERP_SERVER
+    - BACKUP_SERVER
+    - CORE_SWITCH
+  sensitive_ports: [22, 3389, 445, 1433, 3306, 5432, 5985]
+  # Actions requiring a human signature even when otherwise safe.
+  always_escalate_actions: [CONTAIN_SUBNET, ISOLATE]
+  allowed_actions:               # anything not listed here is DENIED (fail-closed)
+    - MONITOR
+    - DISMISS
+    - ALERT_HUMAN
+    - RATE_LIMIT
+    - BLOCK_PORT
+    - ISOLATE_PORT
+    - BLOCK_IP
+    - ISOLATE
+    - CONTAIN_SUBNET
+
+# LLM abstraction (NFR7 — provider portability is config-only)
+# provider: offline | bedrock | groq | ollama | openai
+llm:
+  provider: offline
+  fallback_chain: [offline]      # tried in order on retryable failures
+  model: amazon.nova-2-lite-v1:0
+  region: us-east-1
+  temperature: 0.2
+  max_tokens: 1200
+  requests_per_second: 1.0       # sequential swarm respects ~1 req/s providers
+  # GET /api/llm/health answers from this cache rather than probing the vendor on
+  # every read; the live probe is the admin-only POST /api/llm/test.  Set 0 to
+  # restore probe-per-read, which is only sensible for a local endpoint.
+  health_ttl_seconds: 60
+  max_retries: 4
+  backoff_base_seconds: 1.5      # exponential backoff: base * 2**attempt
+  timeout_seconds: 40
+  budget:
+    enabled: true
+    limit_usd: 12.00             # hard ceiling; pipeline fails closed past this
+    warn_at_pct: 80
+    price_per_1k_input_usd: 0.00006
+    price_per_1k_output_usd: 0.00024
+  # Every entry below speaks the same OpenAI Chat Completions protocol; only the
+  # endpoint differs, and the endpoint is what decides whether a request leaves
+  # this host and whether a credential is needed:
+  #   api.mistral.ai / api.groq.com / api.openai.com  -> cloud, key required
+  #   127.0.0.1 / localhost / any LAN host            -> local, no credential
+  # Re-point `openai` at e.g. http://127.0.0.1:1234/v1 (LM Studio) or :8000/v1
+  # (vLLM) and the catalogue reclassifies it automatically — no code change.
+  providers:
+    bedrock: {profile: null, endpoint_url: null}
+    mistral: {base_url: "https://api.mistral.ai/v1", model: "mistral-small-latest"}
+    groq:    {base_url: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile"}
+    # Ollama's OpenAI-compatible surface lives under /v1.  Without the suffix every
+    # probe 404s against the daemon's native API and health reads "unreachable" on
+    # a perfectly healthy install.
+    ollama:  {base_url: "http://127.0.0.1:11434/v1", model: "llama3.1:8b"}
+    openai:  {base_url: "https://api.openai.com/v1", model: "gpt-4o"}
+
+# Threat intelligence (Agent 2).  SQLite cache prevents rate-limit exhaustion.
+swarm:
+  engine: auto            # auto | langgraph | builtin  (auto = langgraph when installed)
+  max_retries: 3          # self-correction attempts after a PolicyGuardian DENY
+  # Checkpointer for the LangGraph human-in-the-loop interrupt.
+  #   memory -> InMemorySaver (default; cross-restart suspension is carried by
+  #             the pipeline's own persisted run snapshot, not by this)
+  #   sqlite -> durable checkpoints in checkpoint_db (entered asynchronously at
+  #             startup; falls back to memory if unavailable)
+  #   none   -> compile without a checkpointer
+  checkpointer: memory
+  checkpoint_db: data/checkpoints.sqlite
+
+intel:
+  enabled: true
+  cache_ttl_hours: 24
+  timeout_seconds: 8
+  max_iocs_per_incident: 6       # bounds external calls per incident
+  providers: [seed, virustotal, abuseipdb, otx]
+  offline_seed_path: data/intel_seed.json
+  api_keys:
+    virustotal: ""
+    abuseipdb: ""
+    otx: ""
+
+# External integrations — geolocation, CISA KEV, escalation webhooks.
+# Every call is bounded by `timeout_seconds` and cached for `cache_ttl_seconds`;
+# an integration that is down degrades to a labelled fallback, never an error.
+integrations:
+  enabled: true
+  timeout_seconds: 2.0           # the hard ceiling on any triage-path call
+  cache_ttl_seconds: 3600        # one hour, in memory; no external cache library
+  cache_max_entries: 1024        # a scan must not turn the cache into the leak
+  max_ips_per_incident: 4        # bounds the fan-out per incident
+  status_ttl_seconds: 60         # how long a "Pings & API status" reading is valid
+  ping_ip: 1.1.1.1               # canary address for the latency probe
+  geolocation:
+    enabled: true                # ip-api.com; no key, HTTP-only free tier
+  reputation_providers: [abuseipdb, virustotal]
+  kev:
+    # The one call that is NOT on the triage path: a 1.7 MB catalogue fetched
+    # once in the background and mirrored to disk, then read from memory.
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    timeout_seconds: 20
+    ttl_seconds: 21600
+    mirror_path: data/cisa_kev.json
+    elevate_severity: true       # a KEV match raises the incident to CRITICAL
+  webhook_url: ""                # or set SF_WEBHOOK_URL / SLACK_WEBHOOK_URL, or paste in the UI
+
+# Safe Action Executor — SIMULATION ONLY (see report §1.5 Limitations)
+executor:
+  mode: simulated
+  simulate_latency_ms: 120
+  auto_revert_after_seconds: 0    # 0 = never auto-revert (human decides)
+
+# Authentication & authorisation (OAuth2 password flow + JWT, RBAC).
+#
+# Roles are hierarchical: viewer < analyst < admin.
+#   viewer   read-only telemetry (public demos, guest access)
+#   analyst  incident triage, escalation decisions, demo control, overrides
+#   admin    everything, including provider/config changes and user management
+#
+# auth.enabled: false turns the check off (headless evaluation, air-gapped
+# demos).  It logs a loud warning at startup and is never the default.
+auth:
+  enabled: true
+  algorithm: HS256            # HS256 | HS384 | HS512 (RS256 is a plug-in point)
+  secret_key: ""              # empty -> SF_AUTH_SECRET, else a generated key at data/auth/jwt.key
+  access_token_minutes: 15    # short-lived access token
+  refresh_token_days: 7       # refresh token lifetime (rotated on every use)
+  refresh_rotation: true      # a reused refresh token revokes its whole family
+  cookie_name: sf_refresh
+  cookie_secure: auto         # auto | true | false  (auto = Secure when the request is HTTPS)
+  cookie_samesite: strict     # strict | lax | none
+  ws_auth_timeout_seconds: 5  # grace period for the first WebSocket auth envelope
+  leeway_seconds: 10          # clock-skew tolerance when validating exp/nbf
+  lockout:
+    max_failures: 5           # failures against one account before it locks
+    lockout_seconds: 300      # cooling-off window
+  bootstrap:                  # seeded on first boot; existing accounts are never overwritten
+    admin_password: admin123
+    analyst_password: analyst123
+    viewer_password: demo123
+    force_password_change: false
+
+# Transport hardening: security headers, framing policy, rate limiting, CORS.
+security:
+  security_headers: true
+  # The hosted preview renders the dashboard inside a cross-origin iframe, so
+  # framing is permitted by default.  Set to false (or SF_SECURITY__ALLOW_EMBEDDING=false)
+  # for a strict deployment: that emits frame-ancestors 'none' + X-Frame-Options: DENY.
+  allow_embedding: true
+  hsts: false                 # enable when the app is served over HTTPS directly
+  csp: ""                     # empty -> the built-in policy in auth/middleware.py
+  cors_origins: ["*"]         # restrict for cross-origin deployments (see docs/SECURITY.md)
+  rate_limit:
+    enabled: true
+    default_per_minute: 600   # every API route, per client IP
+    login_per_minute: 10      # credential endpoints get a much tighter budget
+    window_seconds: 60
+
+# Server
+api:
+  host: 0.0.0.0
+  port: 8000
+  event_buffer_size: 500          # events replayed to late WS subscribers
+
+demo:
+  enabled: true                   # false -> live/host telemetry only: /api/demo/start
+                                  # answers 409, /api/scenarios returns an empty list
+                                  # and the cockpit hides its replay controls.
+                                  # Override: TL_DEMO__ENABLED=false, or the alias
+                                  # ENABLE_DEMO_MODE=false in the process environment.
+  default_scenario: lateral_movement
+  default_speed: 25               # 25x wall-clock during demo replay
+  autostart: false                # true -> begin the default scenario at boot
+                                  # (`--autostart`, or SF_DEMO__AUTOSTART=true)
+  scenarios:
+    lateral_movement: data/replay/lateral_movement.eve.json
+    ransomware: data/replay/ransomware.eve.json
+    cloud_exfil: data/replay/cloud_exfil.eve.json
+
+# Telemetry source.  `auto` follows the detected hardware profile:
+#   CONSTRAINED -> replay (no live capture on a small box)
+#   STANDARD    -> file   (tail an eve.json a Suricata/Sysmon pipeline writes)
+#   FULL        -> live   (Suricata EVE forwarded straight to this process)
+# Force a source with `mode`, or from the command line with `--source`.
+telemetry:
+  mode: auto                      # auto | replay | file | live
+  autostart: false                # true -> start the configured source at boot
+                                  # (`--autostart`, or SF_TELEMETRY__AUTOSTART=true)
+  file_path: ''                   # eve.json to follow when mode=file
+  from_start: false               # true -> read the existing file first, then follow
+  poll_seconds: 1.0               # how often the tailer stats the file
+  live_port: 8555                 # UDP/TCP port Suricata's EVE output is sent to

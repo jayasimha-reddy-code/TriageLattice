@@ -1,0 +1,144 @@
+# -----------------------------------------------------------------------------
+# SME Asset Registry
+#
+# This file is the *ground truth* the PolicyGuardian consults.  It is a
+# configuration artifact owned by the human administrator — never by the LLM
+# swarm.  An action against an asset tagged here as protected is DENIED
+# deterministically, regardless of how convincing the agent narrative is.
+# (Report §5.2.7, and MITRE ATLAS AML.T0080 mitigation: authorization is
+#  based on a static registry, not on model context.)
+# -----------------------------------------------------------------------------
+network:
+  cidr: 192.168.1.0/24
+  gateway: 192.168.1.1
+  domain: sme.local
+
+# Criticality drives both the PolicyGuardian and the graph's PageRank weighting.
+#   is_critical: true  -> any destructive action is DENIED (human only)
+assets:
+  - ip: 192.168.1.1
+    hostname: gw-core-01
+    role: gateway
+    is_critical: true
+    tags: [PRIMARY_ROUTER, CORE_SWITCH]
+    subnet: management
+    services: [routing, nat, dhcp]
+
+  - ip: 10.0.0.4
+    hostname: sfn-control-01
+    role: security_sensor
+    is_critical: true
+    tags: [TRIAGELATTICE_CONTROL]
+    subnet: management
+    services: [sentinel_api, ws]
+
+  - ip: 192.168.1.10
+    hostname: db-prod-01
+    role: database
+    is_critical: true
+    tags: [PRODUCTION_DB]
+    subnet: server
+    services: [mysql:3306, mssql:1433]
+
+  - ip: 192.168.1.11
+    hostname: erp-app-01
+    role: application
+    is_critical: true
+    tags: [ERP_SERVER]
+    subnet: server
+    services: [http:8080, https:443]
+
+  - ip: 192.168.1.12
+    hostname: fs-01
+    role: file_server
+    is_critical: true
+    tags: [BACKUP_SERVER]
+    subnet: server
+    services: [smb:445]
+
+  - ip: 192.168.1.13
+    hostname: dc-01
+    role: domain_controller
+    is_critical: true
+    tags: [DOMAIN_CONTROLLER]
+    subnet: server
+    services: [ldap:389, kerberos:88]
+
+  - ip: 192.168.1.20
+    hostname: mail-01
+    role: mail_server
+    is_critical: false
+    tags: [INTERNAL_SERVICE]
+    subnet: server
+    services: [smtp:25, imap:143]
+
+  - ip: 192.168.1.50
+    hostname: ws-finance-07
+    role: workstation
+    is_critical: false
+    tags: [FINANCE]
+    subnet: office
+    services: [smb:445, rdp:3389]
+
+  - ip: 192.168.1.51
+    hostname: ws-hr-03
+    role: workstation
+    is_critical: false
+    tags: [HR]
+    subnet: office
+    services: [smb:445]
+
+  - ip: 192.168.1.52
+    hostname: ws-dev-11
+    role: workstation
+    is_critical: false
+    tags: [ENGINEERING]
+    subnet: office
+    services: [ssh:22]
+
+  - ip: 192.168.1.53
+    hostname: ws-sales-02
+    role: workstation
+    is_critical: false
+    tags: [SALES]
+    subnet: office
+    services: [smb:445]
+
+  - ip: 192.168.1.60
+    hostname: wifi-ap-01
+    role: access_point
+    is_critical: false
+    tags: [NETWORK_EDGE]
+    subnet: office
+    services: [wifi]
+
+  - ip: 192.168.1.70
+    hostname: cctv-nvr-01
+    role: iot_nvr
+    is_critical: false
+    tags: [IOT, CAMERA_NVR]
+    subnet: iot
+    services: [rtsp:554, http:80]
+
+  - ip: 192.168.1.71
+    hostname: printer-02
+    role: printer
+    is_critical: false
+    tags: [IOT]
+    subnet: iot
+    services: [ipp:631]
+
+# Fallback classification for IPs observed by Suricata but absent from the
+# registry above.  Anything outside the corporate CIDR is treated as external
+# and untrusted; unknown internal hosts are treated as low-criticality clients
+# but ARE eligible for containment (an unmanaged device is exactly where an
+# attacker hides).
+defaults:
+  unknown_internal:
+    role: unknown_client
+    is_critical: false
+    tags: [UNMANAGED]
+  external:
+    role: external_host
+    is_critical: false
+    tags: [EXTERNAL, UNTRUSTED]

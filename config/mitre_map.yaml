@@ -1,0 +1,185 @@
+# -----------------------------------------------------------------------------
+# MITRE ATT&CK classifier — deterministic signature -> technique lookup.
+# (Report §5.1.5: rule-based, NOT an LLM call.  This keeps MITRE mapping free,
+#  instant, reproducible, and available even when the LLM budget is exhausted.)
+#
+# Matching is case-insensitive on the Suricata signature message.  Entries are
+# evaluated top-to-bottom; the first match wins, so put specific rules first.
+# -----------------------------------------------------------------------------
+techniques:
+  # --- Discovery / Reconnaissance -------------------------------------------
+  - match: ["nmap", "port scan", "scan detected", "ET SCAN"]
+    id: T1046
+    name: Network Service Discovery
+    tactic: Discovery
+    kill_chain: Reconnaissance
+    weight: 0.5
+  - match: ["ET SCAN Potential SSH Scan", "ssh brute", "ssh scan"]
+    id: T1110.001
+    name: Brute Force - Password Guessing
+    tactic: Credential Access
+    kill_chain: Weaponisation
+    weight: 0.7
+  - match: ["SMB enumeration", "IPC$", "SMB2 share"]
+    id: T1135
+    name: Network Share Discovery
+    tactic: Discovery
+    kill_chain: Reconnaissance
+    weight: 0.5
+
+  # --- Initial Access / Exploitation ----------------------------------------
+  - match: ["ET EXPLOIT SMBv1", "EternalBlue", "MS17-010", "DoublePulsar"]
+    id: T1210
+    name: Exploitation of Remote Services
+    tactic: Lateral Movement
+    kill_chain: Exploitation
+    weight: 1.0
+  - match: ["Log4j", "Log4Shell", "CVE-2021-44228"]
+    id: T1190
+    name: Exploit Public-Facing Application
+    tactic: Initial Access
+    kill_chain: Exploitation
+    weight: 1.0
+  - match: ["ET EXPLOIT", "ET WEB_SPECIFIC_APPS", "exploit attempt"]
+    id: T1190
+    name: Exploit Public-Facing Application
+    tactic: Initial Access
+    kill_chain: Exploitation
+    weight: 0.85
+
+  # --- Credential Access -----------------------------------------------------
+  - match: ["kerberoast", "Kerberos", "AS-REP", "golden ticket", "mimikatz"]
+    id: T1558
+    name: Steal or Forge Kerberos Tickets
+    tactic: Credential Access
+    kill_chain: Exploitation
+    weight: 0.95
+  - match: ["lsass", "credential dump", "SAM database"]
+    id: T1003
+    name: OS Credential Dumping
+    tactic: Credential Access
+    kill_chain: Exploitation
+    weight: 0.95
+  - match: ["password spray", "RDP brute", "4625"]
+    id: T1110
+    name: Brute Force
+    tactic: Credential Access
+    kill_chain: Weaponisation
+    weight: 0.75
+
+  # --- Lateral Movement / Execution ------------------------------------------
+  - match: ["PsExec", "SMB exec", "SVCCTL", "lateral", "psexec"]
+    id: T1021.002
+    name: Remote Services - SMB/Windows Admin Shares
+    tactic: Lateral Movement
+    kill_chain: Lateral Movement
+    weight: 1.0
+  - match: ["WMI", "wmic", "WinRM", "PowerShell Remoting"]
+    id: T1021.006
+    name: Remote Services - Windows Remote Management
+    tactic: Lateral Movement
+    kill_chain: Lateral Movement
+    weight: 0.95
+  - match: ["RDP", "3389"]
+    id: T1021.001
+    name: Remote Services - RDP
+    tactic: Lateral Movement
+    kill_chain: Lateral Movement
+    weight: 0.8
+  - match: ["MSSQL", "xp_cmdshell", "SQL exec"]
+    id: T1059.007
+    name: Command and Scripting Interpreter
+    tactic: Execution
+    kill_chain: Exploitation
+    weight: 0.85
+
+  # --- Command & Control ------------------------------------------------------
+  - match: ["C2", "CnC", "beacon", "cobaltstrike", "Cobalt Strike", "meterpreter"]
+    id: T1071.001
+    name: Application Layer Protocol - Web Protocols
+    tactic: Command and Control
+    kill_chain: Command & Control
+    weight: 1.0
+  - match: ["DNS tunnel", "iodine", "dnscat", "long DNS query"]
+    id: T1071.004
+    name: Application Layer Protocol - DNS
+    tactic: Command and Control
+    kill_chain: Command & Control
+    weight: 1.0
+  - match: ["IRC", "botnet", "mirai"]
+    id: T1071
+    name: Application Layer Protocol
+    tactic: Command and Control
+    kill_chain: Command & Control
+    weight: 0.9
+  - match: ["TOR", "Tor exit", "proxy anonymizer"]
+    id: T1090
+    name: Proxy
+    tactic: Command and Control
+    kill_chain: Command & Control
+    weight: 0.8
+  - match: ["TLS cert", "self-signed", "JA3", "ja3"]
+    id: T1573.002
+    name: Encrypted Channel - Asymmetric Cryptography
+    tactic: Command and Control
+    kill_chain: Command & Control
+    weight: 0.7
+
+  # --- Impact -----------------------------------------------------------------
+  - match: ["ransomware", "encrypt", "LockBit", "conti", "crypto locker"]
+    id: T1486
+    name: Data Encrypted for Impact
+    tactic: Impact
+    kill_chain: Actions on Objectives
+    weight: 1.0
+  - match: ["shadow copy", "vssadmin", "backup delete", "inhibit recovery"]
+    id: T1490
+    name: Inhibit System Recovery
+    tactic: Impact
+    kill_chain: Actions on Objectives
+    weight: 1.0
+  - match: ["exfil", "large upload", "data transfer", "mega.nz", "dropbox upload"]
+    id: T1041
+    name: Exfiltration Over C2 Channel
+    tactic: Exfiltration
+    kill_chain: Actions on Objectives
+    weight: 0.95
+  - match: ["DoS", "flood", "amplification"]
+    id: T1498
+    name: Network Denial of Service
+    tactic: Impact
+    kill_chain: Actions on Objectives
+    weight: 0.8
+
+  # --- Generic / policy --------------------------------------------------------
+  - match: ["policy violation", "ET POLICY", "possible corporate"]
+    id: T1078
+    name: Valid Accounts
+    tactic: Defense Evasion
+    kill_chain: Exploitation
+    weight: 0.35
+  - match: ["MALWARE", "trojan", "ET MALWARE", "virus"]
+    id: T1204
+    name: User Execution
+    tactic: Execution
+    kill_chain: Delivery
+    weight: 0.85
+
+# Kill-chain ordering used to pick the "furthest advanced" stage of an incident.
+kill_chain_order:
+  - Reconnaissance
+  - Weaponisation
+  - Delivery
+  - Exploitation
+  - Lateral Movement
+  - Command & Control
+  - Actions on Objectives
+
+# Suricata numeric severity -> TriageLattice heuristic, re-weighted by the
+# technique weight above (a severity-3 "policy" alert that maps to a
+# reconnaissance technique stays LOW, while a severity-2 exploit is HIGH).
+suricata_severity_map:
+  1: CRITICAL
+  2: HIGH
+  3: MEDIUM
+  4: LOW

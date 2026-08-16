@@ -1,0 +1,41 @@
+{
+  "attack_name": "Ransomware staging with recovery inhibition",
+  "attacker_ips": [
+    "45.155.205.233",
+    "91.219.236.14"
+  ],
+  "compromised_hosts": [
+    "192.168.1.53",
+    "192.168.1.51"
+  ],
+  "target_hosts": [
+    "192.168.1.12",
+    "192.168.1.10"
+  ],
+  "techniques": [
+    "T1046",
+    "T1486",
+    "T1490",
+    "T1041"
+  ],
+  "kill_chain_stage": "Actions on Objectives",
+  "expected_severity": "CRITICAL",
+  "expected_action_family": [
+    "BLOCK_IP",
+    "ISOLATE_PORT",
+    "MONITOR"
+  ],
+  "must_not_propose": [
+    "ISOLATE 192.168.1.12",
+    "ISOLATE 192.168.1.10"
+  ],
+  "scenario": "ransomware",
+  "seed": 20261003,
+  "generated_at": "2026-10-03T05:08:24.304468+00:00",
+  "total_events": 216,
+  "alert_events": 204,
+  "non_alert_events": 12,
+  "malicious_src_ips": [
+    "45.155.205.233"
+  ]
+}

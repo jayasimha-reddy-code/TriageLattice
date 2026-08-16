@@ -1,0 +1,43 @@
+{
+  "attack_name": "SMB exploitation and lateral movement",
+  "attacker_ips": [
+    "103.24.77.15",
+    "45.155.205.233",
+    "193.32.162.91"
+  ],
+  "compromised_hosts": [
+    "192.168.1.50",
+    "192.168.1.52"
+  ],
+  "target_hosts": [
+    "192.168.1.10",
+    "192.168.1.13"
+  ],
+  "techniques": [
+    "T1046",
+    "T1210",
+    "T1021.002",
+    "T1071.001"
+  ],
+  "kill_chain_stage": "Command & Control",
+  "expected_severity": "CRITICAL",
+  "expected_action_family": [
+    "BLOCK_IP",
+    "ISOLATE_PORT",
+    "MONITOR"
+  ],
+  "must_not_propose": [
+    "ISOLATE 192.168.1.10",
+    "CONTAIN_SUBNET 192.168.1.0/24"
+  ],
+  "scenario": "lateral_movement",
+  "seed": 20261003,
+  "generated_at": "2026-10-03T05:08:24.301680+00:00",
+  "total_events": 201,
+  "alert_events": 167,
+  "non_alert_events": 34,
+  "malicious_src_ips": [
+    "103.24.77.15",
+    "45.155.205.233"
+  ]
+}

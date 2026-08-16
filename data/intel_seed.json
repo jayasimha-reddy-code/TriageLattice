@@ -1,0 +1,107 @@
+{
+  "_readme": [
+    "TriageLattice offline indicator table.",
+    "",
+    "This file is merged over the built-in curated table at startup, so the",
+    "system has useful threat intelligence with zero API keys and no internet.",
+    "Anything not listed here still receives a deterministic heuristic score",
+    "derived from the indicator itself, so replayed demos are reproducible.",
+    "",
+    "Two kinds of entry belong here:",
+    "  1. an SME's TRUSTED infrastructure (score low, malicious false) - this is",
+    "     the false-positive suppressor, and the only reliable way to stop the",
+    "     system from ever proposing a block on your own SaaS providers;",
+    "  2. addresses the SME has CONFIRMED hostile (score high, malicious true).",
+    "",
+    "Keys are IP addresses. Each value mirrors the shape returned by the",
+    "enrichment providers: kind, malicious, score (0-100), categories, verdicts,",
+    "country, asn, last_seen and a human-readable note.",
+    "",
+    "Replace the placeholder entries below with your own before a real trial."
+  ],
+
+  "1.1.1.1": {
+    "kind": "ip",
+    "provider": "seed_file",
+    "malicious": false,
+    "score": 1.0,
+    "verdicts": { "offline_seed": "operator whitelist" },
+    "categories": ["dns-resolver", "trusted"],
+    "country": "AU",
+    "asn": "AS13335",
+    "last_seen": "2026-10-02",
+    "note": "Public DNS resolver. Whitelisted so a resolver being contacted by every host is never read as beaconing."
+  },
+  "8.8.8.8": {
+    "kind": "ip",
+    "provider": "seed_file",
+    "malicious": false,
+    "score": 1.0,
+    "verdicts": { "offline_seed": "operator whitelist" },
+    "categories": ["dns-resolver", "trusted"],
+    "country": "US",
+    "asn": "AS15169",
+    "last_seen": "2026-10-02",
+    "note": "Public DNS resolver used by the guest Wi-Fi."
+  },
+  "13.107.42.12": {
+    "kind": "ip",
+    "provider": "seed_file",
+    "malicious": false,
+    "score": 1.5,
+    "verdicts": { "offline_seed": "operator whitelist" },
+    "categories": ["saas", "microsoft-365", "trusted"],
+    "country": "US",
+    "asn": "AS8075",
+    "last_seen": "2026-10-02",
+    "note": "Microsoft 365 endpoint. Large volumes of TLS to Exchange Online are normal here and must not be treated as exfiltration."
+  },
+  "52.98.141.66": {
+    "kind": "ip",
+    "provider": "seed_file",
+    "malicious": false,
+    "score": 2.0,
+    "verdicts": { "offline_seed": "operator whitelist" },
+    "categories": ["saas", "backup", "trusted"],
+    "country": "IE",
+    "asn": "AS16509",
+    "last_seen": "2026-10-01",
+    "note": "Off-site backup destination. Sustained outbound HTTPS overnight is expected."
+  },
+  "23.94.5.161": {
+    "kind": "ip",
+    "provider": "seed_file",
+    "malicious": true,
+    "score": 86.0,
+    "verdicts": { "offline_seed": "operator-confirmed", "abuseipdb": "96% confidence, 58 reports" },
+    "categories": ["scanner", "brute-force", "rdp"],
+    "country": "US",
+    "asn": "AS54290",
+    "last_seen": "2026-09-30",
+    "note": "Operator-confirmed RDP brute-force source against the VPN concentrator."
+  },
+  "5.188.206.14": {
+    "kind": "ip",
+    "provider": "seed_file",
+    "malicious": true,
+    "score": 90.0,
+    "verdicts": { "offline_seed": "operator-confirmed", "virustotal": "11/94 engines" },
+    "categories": ["exploit", "smb", "malware"],
+    "country": "RU",
+    "asn": "AS49505",
+    "last_seen": "2026-09-27",
+    "note": "Source of the SMB exploitation attempts recorded during the September trial."
+  },
+  "91.240.118.172": {
+    "kind": "ip",
+    "provider": "seed_file",
+    "malicious": true,
+    "score": 93.0,
+    "verdicts": { "offline_seed": "operator-confirmed", "virustotal": "18/94 engines" },
+    "categories": ["ransomware", "staging", "c2"],
+    "country": "RU",
+    "asn": "AS204601",
+    "last_seen": "2026-09-29",
+    "note": "Ransomware staging infrastructure seen in the sector ISAC bulletin; no legitimate reason for our hosts to reach it."
+  }
+}

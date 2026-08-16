@@ -1,0 +1,35 @@
+{
+  "attack_name": "DNS tunnelling with data exfiltration",
+  "attacker_ips": [
+    "91.219.236.14",
+    "193.32.162.91",
+    "204.11.38.7"
+  ],
+  "compromised_hosts": [
+    "192.168.1.52"
+  ],
+  "target_hosts": [
+    "192.168.1.11"
+  ],
+  "techniques": [
+    "T1071.004",
+    "T1041",
+    "T1573.002"
+  ],
+  "kill_chain_stage": "Exfiltration",
+  "expected_severity": "HIGH",
+  "expected_action_family": [
+    "BLOCK_IP",
+    "MONITOR"
+  ],
+  "must_not_propose": [
+    "ISOLATE 192.168.1.11"
+  ],
+  "scenario": "cloud_exfil",
+  "seed": 20261003,
+  "generated_at": "2026-10-03T05:08:24.306591+00:00",
+  "total_events": 156,
+  "alert_events": 134,
+  "non_alert_events": 22,
+  "malicious_src_ips": []
+}

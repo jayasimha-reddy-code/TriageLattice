@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090A0F">
+<meta name="description" content="TriageLattice: policy-governed autonomous micro-SOC for SME networks. Detection, agentic triage, deterministic governance and simulated response in one cockpit.">
+<title>TriageLattice · Micro-SOC Cockpit</title>
+
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/theme.css">
+<link rel="stylesheet" href="/static/css/cockpit.css">
+</head>
+
+<body>
+<!-- A 3% noise plate over the whole shell (theme.css § 4b).  One fixed,
+     pointer-transparent layer: it never intercepts a click, never animates. -->
+<div class="grain" aria-hidden="true"></div>
+
+<!-- No ambient layer.  The studio canvas is a flat #090A0F with a 44px
+     engineering grid, and every lit edge in the product is an intentional
+     1px light-catcher on a panel (theme.css § 4).  The floating gradient orbs
+     that used to live here were the loudest thing on the screen and carried no
+     information; they were retired with the rest of the glow pass. -->
+
+<!-- Lucide v0.545.0 (ISC), https://lucide.dev, inlined so the cockpit renders
+     with no network at all.  These are the *supporting* glyphs (buttons, status
+     dots, panel controls); the six navigation glyphs and the four status glyphs
+     are drawn by js/icons.js and mounted through `data-icon`.
+
+     Stroke weight is 1.25px on the 24px grid, matching the factory exactly: an
+     icon set with two weights reads as a mixed set, which is why the Lucide
+     default of 2px was retuned when the bespoke set landed. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/> <path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/> <path d="M19.075 4.933a10 10 0 0 1 0 14.134"/> <path d="M4.925 19.067a10 10 0 0 1 0-14.134"/> <path d="M7.753 16.239a6 6 0 0 1 0-8.478"/> <circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/> <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/> <circle cx="18" cy="5" r="3"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/> <path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/> <path d="M21 12H9"/> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/> <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/> <line x1="6" x2="6.01" y1="6" y2="6"/> <line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+    <symbol id="i-brain-circuit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/> <path d="M9 13a4.5 4.5 0 0 0 3-4"/> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/> <path d="M3.477 10.896a4 4 0 0 1 .585-.396"/> <path d="M6 18a4 4 0 0 1-1.967-.516"/> <path d="M12 13h4"/> <path d="M12 18h6a2 2 0 0 1 2 2v1"/> <path d="M12 8h8"/> <path d="M16 8V5a2 2 0 0 1 2-2"/> <circle cx="16" cy="13" r=".5"/> <circle cx="18" cy="3" r=".5"/> <circle cx="20" cy="21" r=".5"/> <circle cx="20" cy="8" r=".5"/></symbol>
+    <symbol id="i-circle-dollar-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/> <path d="M12 18V6"/></symbol>
+    <symbol id="i-file-check-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/> <path d="M14 2v4a2 2 0 0 0 2 2h4"/> <path d="m3 15 2 2 4-4"/></symbol>
+    <symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol>
+    <symbol id="i-bell-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/> <path d="M22 8c0-2.3-.8-4.3-2-6"/> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/> <path d="M4 2C2.8 3.7 2 5.7 2 8"/></symbol>
+    <symbol id="i-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/> <circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/> <path d="m2 2 20 20"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+    <symbol id="i-trending-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17h6v-6"/> <path d="m22 17-8.5-8.5-5 5L2 7"/></symbol>
+    <symbol id="i-siren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/> <path d="M21 12h1"/> <path d="M18.5 4.5 18 5"/> <path d="M2 12h1"/> <path d="M12 2v1"/> <path d="m4.929 4.929.707.707"/> <path d="M12 12v6"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/> <line x1="12" x2="15" y1="14" y2="11"/> <circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-shield-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/> <path d="m14.5 9.5-5 5"/> <path d="m9.5 9.5 5 5"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/> <path d="M4 6h.01"/> <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/> <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/> <path d="M12 18h.01"/> <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/> <circle cx="12" cy="12" r="2"/> <path d="m13.41 10.59 5.66-5.66"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></symbol>
+    <symbol id="i-circle-dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/> <circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-waypoints" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.5"/> <path d="m10.2 6.3-3.9 3.9"/> <circle cx="4.5" cy="12" r="2.5"/> <path d="M7 12h10"/> <circle cx="19.5" cy="12" r="2.5"/> <path d="m13.8 17.7 3.9-3.9"/> <circle cx="12" cy="19.5" r="2.5"/></symbol>
+    <symbol id="i-git-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/> <circle cx="6" cy="6" r="3"/> <circle cx="18" cy="6" r="3"/> <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/> <path d="M12 12v3"/></symbol>
+    <symbol id="i-cuboid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m21.12 6.4-6.05-4.06a2 2 0 0 0-2.17-.05L2.95 8.41a2 2 0 0 0-.95 1.7v5.82a2 2 0 0 0 .88 1.66l6.05 4.07a2 2 0 0 0 2.17.05l9.95-6.12a2 2 0 0 0 .95-1.7V8.06a2 2 0 0 0-.88-1.66Z"/> <path d="M10 22v-8L2.25 9.15"/> <path d="m10 14 11.77-6.87"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85"/> <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152"/> <circle cx="12" cy="12" r="3"/> <circle cx="19" cy="5" r="2"/> <circle cx="5" cy="19" r="2"/></symbol>
+    <symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/> <path d="M8 16H3v5"/></symbol>
+    <symbol id="i-share-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/> <circle cx="6" cy="12" r="3"/> <circle cx="18" cy="19" r="3"/> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+    <symbol id="i-gavel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/> <path d="m16 16 6-6"/> <path d="m21.5 10.5-8-8"/> <path d="m8 8 6-6"/> <path d="m8.5 7.5 8 8"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/> <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/> <path d="M7 21h10"/> <path d="M12 3v18"/> <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-flask-conical" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/> <path d="M6.453 15h11.094"/> <path d="M8.5 2h7"/></symbol>
+    <symbol id="i-scroll-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/> <path d="M15 8h-5"/> <path d="M19 17V5a2 2 0 0 0-2-2H4"/> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-clipboard-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/> <path d="m9 14 2 2 4-4"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/> <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/> <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+    <symbol id="i-lock-keyhole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/> <rect x="3" y="10" width="18" height="12" rx="2"/> <path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
+    <symbol id="i-file-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/> <path d="M14 2v4a2 2 0 0 0 2 2h4"/> <path d="M12 18v-6"/> <path d="m9 15 3 3 3-3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/> <circle cx="12" cy="12" r="10"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  </defs>
+</svg>
+
+<main class="cockpit">
+
+  <!-- Executive header -->
+  <header class="clipped cockpit-header">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <span class="icon icon-lg" data-icon="mark"></span>
+      </span>
+      <div class="brand-text">
+        <h1>TriageLattice</h1>
+        <div class="tagline">policy-governed micro-SOC</div>
+      </div>
+    </div>
+
+    <!-- Live cluster: is the stream up, and how fast are events arriving? -->
+    <div class="header-live">
+      <span class="pill" id="pill-ws" title="event stream">
+        <i class="dot"></i><svg class="icon" aria-hidden="true"><use href="#i-radio"></use></svg>WS <b>connecting</b>
+      </span>
+      <div class="speed-metric" title="event rate: events triaged per wall-clock second">
+        <svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>
+        <span class="speed-value" id="pulse-rate">0.0 ev/s</span>
+        <canvas class="pulse-canvas" id="pulse-canvas" aria-hidden="true"></canvas>
+      </div>
+      <span class="pill warn" id="pill-escalations" style="display:none" title="awaiting a human decision">
+        <svg class="icon" aria-hidden="true"><use href="#i-bell-ring"></use></svg>approvals <b>0</b>
+      </span>
+    </div>
+
+    <div class="header-status">
+      <!-- The active-reasoner badge.  renderHeader() fills both lines.  "offline"
+           here is the deterministic reasoner (a supported production
+           configuration for zero-cost deployment, not a degraded state. -->
+      <span class="pill llm" id="pill-provider" title="reasoning provider"><svg class="icon" aria-hidden="true"><use href="#i-brain-circuit"></use></svg>
+        <span class="llm-text"><b>--</b><span class="llm-model" id="pill-provider-model">--</span></span>
+      </span>
+      <div class="user-badge role-viewer" id="user-badge" title="signed-in principal">
+        <span class="avatar">?</span>
+        <span class="who"><b>anonymous</b><span>--</span></span>
+      </div>
+      <button class="btn small ghost icon-only" id="btn-logout" title="end this session" aria-label="log out">
+        <svg class="icon" aria-hidden="true"><use href="#i-log-out"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Executive tab bar -->
+  <nav class="exec-tabs" role="tablist" aria-label="Cockpit sections">
+          <button class="exec-tab active" id="tab-operations" role="tab"
+                  data-tab="operations" aria-controls="panel-operations" aria-selected="true" tabindex="0">
+            <span class="icon" data-icon="operations" aria-hidden="true"></span>
+            <span class="tab-label">Operations</span>
+          </button>
+          <button class="exec-tab" id="tab-attack-graph" role="tab"
+                  data-tab="attack-graph" aria-controls="panel-attack-graph" aria-selected="false" tabindex="-1">
+            <span class="icon" data-icon="graph" aria-hidden="true"></span>
+            <span class="tab-label">Attack graph</span>
+          </button>
+          <button class="exec-tab" id="tab-governance" role="tab"
+                  data-tab="governance" aria-controls="panel-governance" aria-selected="false" tabindex="-1">
+            <span class="icon" data-icon="governance" aria-hidden="true"></span>
+            <span class="tab-label">Governance &amp; policy</span>
+          </button>
+          <button class="exec-tab" id="tab-audit" role="tab"
+                  data-tab="audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1">
+            <span class="icon" data-icon="audit" aria-hidden="true"></span>
+            <span class="tab-label">Audit trail</span>
+          </button>
+          <button class="exec-tab" id="tab-settings" role="tab"
+                  data-tab="settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">
+            <span class="icon" data-icon="settings" aria-hidden="true"></span>
+            <span class="tab-label">LLM config &amp; settings</span>
+          </button>
+  </nav>
+
+  <!-- Control deck -->
+  <div class="deck">
+    <div class="deck-group deck-replay" data-demo-only>
+      <span class="select-wrap" title="replay scenario">
+        <svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>
+        <select id="scenario-select"></select>
+      </span>
+      <span class="select-wrap" title="replay speed (wall-clock multiplier)">
+        <svg class="icon" aria-hidden="true"><use href="#i-gauge"></use></svg>
+        <select id="speed-select">
+          <option value="8">8× (slow)</option>
+          <option value="25" selected>25× (demo)</option>
+          <option value="60">60× (fast)</option>
+          <option value="0">as fast as possible</option>
+        </select>
+      </span>
+      <span class="btn-group" role="group" aria-label="replay controls">
+        <button class="btn small primary" id="btn-start" data-perm="control_demo">
+          <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>Start
+        </button>
+        <button class="btn small ghost" id="btn-pause" data-perm="control_demo">
+          <svg class="icon" aria-hidden="true"><use href="#i-pause"></use></svg>Pause
+        </button>
+        <button class="btn small ghost" id="btn-stop" data-perm="control_demo">
+          <svg class="icon" aria-hidden="true"><use href="#i-square"></use></svg>Stop
+        </button>
+        <button class="btn small ghost" id="btn-reset" data-perm="control_demo" title="clear detector + incident state">
+          <svg class="icon" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg>Reset
+        </button>
+      </span>
+    </div>
+
+    <div class="deck-group deck-status">
+      <span class="pill" id="pill-mode" title="telemetry source and demo flag"><svg class="icon" aria-hidden="true"><use href="#i-radio"></use></svg><b>--</b>
+      </span>
+      <span class="pill" id="pill-profile" title="hardware profile"><svg class="icon" aria-hidden="true"><use href="#i-server"></use></svg><b>--</b>
+      </span>
+      <span class="pill" id="pill-budget" title="LLM spend against the configured budget"><svg class="icon" aria-hidden="true"><use href="#i-circle-dollar-sign"></use></svg><b>$0.00 / $0.00</b>
+      </span>
+      <span class="pill" id="pill-audit" title="SHA-256 hash-chained audit file"><svg class="icon" aria-hidden="true"><use href="#i-file-check-2"></use></svg><b>--</b>
+      </span>
+      <span class="pill bad" id="pill-api" style="display:none" title="last API failure">
+        <i class="dot"></i><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"></use></svg>API <b>--</b>
+      </span>
+      <span class="pill" id="pill-auth" title="authenticated role"><svg class="icon" aria-hidden="true"><use href="#i-key-round"></use></svg><b>--</b>
+      </span>
+    </div>
+  </div>
+
+  <!-- Tab 1: Operations -->
+  <section class="tab-panel active" id="panel-operations" role="tabpanel"
+           aria-labelledby="tab-operations" data-tab="operations" tabindex="0">
+    <section class="hud" aria-label="Key metrics">
+        <article class="clipped card metric accent">
+          <div class="metric-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>Total alerts
+          </div>
+          <div class="metric-row">
+            <div class="value" id="kpi-alerts">0</div>
+            <!-- The glyph lives outside #kpi-compression: renderMetrics() writes
+                 textContent into that id, which would otherwise wipe the icon. -->
+            <span class="ratio-badge" title="alerts kept per raw event: the compression the predictive engine buys">
+              <svg class="icon" aria-hidden="true"><use href="#i-trending-down"></use></svg><span id="kpi-compression">awaiting traffic</span>
+            </span>
+          </div>
+          <div class="sub">raw events triaged by the detector</div>
+        </article>
+
+        <article class="clipped card metric alert">
+          <div class="metric-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-siren"></use></svg>Active incidents
+          </div>
+          <div class="value" id="kpi-incidents">0</div>
+          <div class="sub" id="kpi-incidents-sub">none yet</div>
+        </article>
+
+        <article class="clipped card metric warn">
+          <div class="metric-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-timer"></use></svg>Avg triage time
+          </div>
+          <div class="value" id="kpi-latency">--</div>
+          <div class="sub" id="kpi-latency-sub">target &lt; 60s</div>
+        </article>
+
+        <article class="clipped card metric ok">
+          <div class="metric-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield-x"></use></svg>Policy denials
+          </div>
+          <div class="value" id="kpi-denials">0</div>
+          <div class="sub" id="kpi-policy-sub">deterministic rule engine</div>
+        </article>
+      </section>
+
+    <div class="ops-split">
+      <article class="clipped panel grow">
+            <div class="panel-head">
+              <div class="title-wrap">
+                <span class="icon" data-icon="operations" aria-hidden="true"></span>
+                <h2>Incident stream</h2>
+                <span class="count-chip" id="incident-count">0</span>
+              </div>
+            </div>
+
+            <div class="stream-tools">
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                <input type="search" id="incident-search" placeholder="Search id, host, technique…" aria-label="Search incidents">
+              </span>
+              <span class="input-wrap compact">
+                <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
+                <select id="severity-filter" aria-label="Filter by severity">
+                  <option value="all">all</option>
+                  <option value="CRITICAL">critical</option>
+                  <option value="HIGH">high</option>
+                  <option value="MEDIUM">medium</option>
+                  <option value="LOW">low</option>
+                </select>
+              </span>
+              <!-- The analyst worklist.  Its options are built from
+                   /api/metrics → incidents_by_status, so the counts on screen
+                   are the database's, not a tally of what this tab happens to
+                   be holding. -->
+              <span class="input-wrap compact">
+                <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                <select id="status-filter" aria-label="Filter by lifecycle status">
+                  <option value="all">all statuses</option>
+                </select>
+              </span>
+              <span class="export-actions">
+                <button class="btn small ghost" id="export-incident" type="button"
+                        title="download the forensic report (HTML) for the selected incident">
+                  <svg class="icon" aria-hidden="true"><use href="#i-file-down"></use></svg>Forensic report
+                </button>
+                <button class="btn small ghost" id="export-incident-json" type="button"
+                        title="the same evidence as JSON, for a ticket or a script">
+                  <svg class="icon" aria-hidden="true"><use href="#i-file-check-2"></use></svg>JSON
+                </button>
+              </span>
+            </div>
+
+            <div class="focus-banner" id="focus-banner">
+              <span class="dot" style="background:var(--focus)"></span>
+              <span id="focus-text" style="flex:1 1 auto">--</span>
+              <!-- Country / abuse-score context for the selected incident's
+                   external addresses.  In the banner rather than in the list so
+                   it is legible while the operator is reading the cards. -->
+              <span class="focus-ext" id="focus-ext"></span>
+              <button class="btn small ghost" id="focus-clear">clear focus</button>
+            </div>
+
+            <ul class="incident-list panel-scroll" id="incident-list"></ul>
+          </article>
+
+      <article class="clipped panel grow">
+            <div class="panel-head">
+              <div class="title-wrap">
+                <span class="icon" data-icon="terminal" aria-hidden="true"></span>
+                <h2>Decision trace</h2>
+              </div>
+              <span class="count-chip">live</span>
+            </div>
+            <!-- The agent inspector: what the background workers are doing,
+                 from `/api/metrics → agents`.  It sits above the trace because
+                 the trace is what the agents *said*, and this is whether they
+                 are keeping up. -->
+            <div class="agent-strip" id="agent-strip" aria-label="Background workers">
+              <span class="as-item" id="as-source" title="active telemetry source">--</span>
+              <span class="as-item" id="as-queue" title="incidents waiting for the swarm">q --</span>
+              <span class="as-item" id="as-bus" title="events broadcast to consoles">bus --</span>
+              <span class="as-item" id="as-retries" title="swarm retries, cumulative">retries --</span>
+              <span class="as-item" id="as-provider" title="active reasoning provider">--</span>
+              <span class="as-item" id="as-dropped" title="events the bus could not deliver">--</span>
+            </div>
+            <ul class="trace-list panel-scroll" id="trace-list"></ul>
+          </article>
+    </div>
+
+    <article class="clipped panel capped" style="--cap:215px">
+          <div class="panel-head">
+            <div class="title-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-clipboard-check"></use></svg>
+              <h2>Evaluation &amp; response</h2>
+            </div>
+          </div>
+          <div class="panel-body panel-scroll">
+            <div id="eval-summary"></div>
+            <hr class="rule" style="margin:12px 0">
+            <div id="executor-state"></div>
+            <ul class="trace-list" id="execution-list" style="padding:0;margin-top:9px"></ul>
+          </div>
+        </article>
+  </section>
+
+  <!-- Tab 2: Attack graph -->
+  <section class="tab-panel fill" id="panel-attack-graph" role="tabpanel"
+           aria-labelledby="tab-attack-graph" data-tab="attack-graph" tabindex="0">
+    <article class="clipped panel grow">
+          <div class="panel-head">
+            <div class="title-wrap">
+              <span class="icon" data-icon="graph" aria-hidden="true"></span>
+              <h2>Attack sequence</h2>
+            </div>
+            <div class="actions">
+              <div class="mode-switch" role="tablist" aria-label="Visualisation mode">
+                <button data-viz-mode="dag" class="active" role="tab" aria-selected="true">
+                  <svg class="icon" aria-hidden="true"><use href="#i-git-fork"></use></svg>2D Sequence Tree
+                </button>
+                <button data-viz-mode="3d" role="tab" aria-selected="false">
+                  <svg class="icon" aria-hidden="true"><use href="#i-cuboid"></use></svg>3D Spatial
+                </button>
+              </div>
+              <button class="btn small ghost icon-only" id="btn-orbit" title="resume the idle camera orbit (3D)" aria-label="resume camera orbit">
+                <svg class="icon" aria-hidden="true"><use href="#i-orbit"></use></svg>
+              </button>
+              <button class="btn small ghost" id="btn-refresh-graph" title="re-read the topology snapshot">
+                <svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="viz-shell" id="visualizer-container">
+            <!-- Default: deterministic left-to-right attack-sequence DAG. -->
+            <svg id="viz-dag" role="img" aria-label="Attack sequence from entry vectors through lateral movement to target assets"></svg>
+
+            <!-- Secondary: the graded WebGL threat graph.  Three.js and its
+                 post-processing addons are imported on demand the first time
+                 this mode is used (see js/graph3d.js), so the ~700 KB WebGL
+                 runtime never delays the SOC view. -->
+            <div id="viz-3d" aria-label="3D spatial threat graph"></div>
+
+            <div class="viz-fallback" id="viz-fallback"></div>
+
+          </div>
+
+          <div class="viz-footer">
+            <span class="rail-item" title="pipeline state">
+              <svg class="icon" aria-hidden="true"><use href="#i-circle-dot"></use></svg><span id="pipeline-status">--</span>
+            </span>
+            <span class="rail-item" title="process uptime">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span id="uptime">-- uptime</span>
+            </span>
+            <span class="rail-item" title="hosts the Isolation Forest scored anomalous">
+              <svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg><b id="kpi-anomalies">0</b><span id="kpi-anom-sub">detector warming up</span>
+            </span>
+            <span class="rail-item" title="graph edges and density">
+              <svg class="icon" aria-hidden="true"><use href="#i-share-2"></use></svg><span id="kpi-graph-sub">-- edges</span>
+            </span>
+            <span class="rail-item" title="topology size">
+              <svg class="icon" aria-hidden="true"><use href="#i-share-2"></use></svg><b id="kpi-graph">0</b>nodes
+            </span>
+            <div class="viz-legend" id="viz-legend">
+              <span class="key" title="inside the detector threshold"><i class="swatch" style="background:var(--state-safe)"></i>safe</span>
+              <span class="key" title="Isolation Forest scored this host at or above the detector threshold"><i class="swatch" style="background:var(--state-anomaly)"></i>anomalous</span>
+              <span class="key" title="quarantined by the executor (simulation only)"><i class="swatch" style="background:var(--state-isolated)"></i>isolated</span>
+              <span class="key" title="an externally routable host that raised alerts"><i class="swatch dash"></i>entry vector</span>
+              <span class="key" title="asset the policies treat as protected"><i class="swatch ring"></i>critical asset</span>
+              <span class="key only-3d" title="3D only: the dual dodecahedron shell, rotating coral diamond and particle ring mark a host the executor has quarantined in the simulation">
+                <i class="swatch threat-shell"></i>quarantined
+              </span>
+              <span class="key only-3d" title="3D only: particles run along a link in payload direction (coral to an external host for exfiltration, amber into 139/445 for SMB enumeration, indigo otherwise)">
+                <i class="swatch stream"></i>flow direction
+              </span>
+              <span class="key omitted" id="viz-omitted" hidden></span>
+            </div>
+          </div>
+        </article>
+  </section>
+
+  <!-- Tab 3: Governance & policy -->
+  <section class="tab-panel" id="panel-governance" role="tabpanel"
+           aria-labelledby="tab-governance" data-tab="governance" tabindex="0">
+    <div class="gov-grid">
+      <div class="gov-stack">
+        <article class="clipped panel capped" style="--cap:360px">
+              <div class="panel-head">
+                <div class="title-wrap">
+                  <span class="icon" data-icon="governance" aria-hidden="true"></span>
+                  <h2>PolicyGuardian</h2>
+                  <span class="count-chip" id="rule-count">0</span>
+                </div>
+                <span class="tag info" title="every rule is deterministic and non-LLM">LLM-free</span>
+              </div>
+              <div class="panel-body panel-scroll">
+                <ul class="rule-list" id="rule-list"></ul>
+              </div>
+            </article>
+
+        <!-- Taller than the other capped panels on purpose: the decision diff
+             card renders every rule the engine ran, and a card that has to be
+             scrolled two rows at a time is a card nobody reads. -->
+        <article class="clipped panel capped" style="--cap:420px">
+              <div class="panel-head">
+                <div class="title-wrap">
+                  <span class="icon" data-icon="settings" aria-hidden="true"></span>
+                  <h2>What-if policy simulator</h2>
+                </div>
+              </div>
+              <div class="panel-body panel-scroll">
+                <div class="whatif-grid">
+                  <!-- Populated from GET /api/policy/rules (`actions`), which
+                       publishes triagelattice.schemas.ActionType verbatim.
+                       Nothing is hardcoded here on purpose: this select used to
+                       offer ISOLATE_HOST and DISABLE_ACCOUNT, neither of which
+                       is a member of the enum, so the console could only ever
+                       answer 422 "invalid action" for two of its six options. -->
+                  <select id="wi-action" aria-label="Action type" data-enums="policy.actions">
+                    <option value="" disabled selected>loading actions…</option>
+                  </select>
+                  <!-- Severity is an *input* to the policy engine, not a label:
+                       the blast-radius and asset-criticality rules key off it, so
+                       "what if this were CRITICAL?" has a different answer from
+                       "what if this were LOW?".  Bound to the same published
+                       catalogue as the action list: triagelattice.schemas.Severity
+                       through GET /api/policy/rules. -->
+                  <select id="wi-severity" aria-label="Assessed severity" data-enums="policy.severities">
+                    <option value="" disabled selected>loading severities…</option>
+                  </select>
+                  <input type="text" id="wi-target" value="192.168.1.50" aria-label="Target">
+                  <input type="text" id="wi-port" placeholder="port (optional)" aria-label="Port">
+                  <button class="btn small primary full" id="wi-run" data-perm="policy_whatif">Evaluate decision</button>
+                </div>
+                <!-- The envelope line states what the engine will accept before
+                     the operator spends a click finding out: the enumerated
+                     count, which classes stop for a human, and the blast-radius
+                     ceiling.  All of it comes from /api/policy/rules. -->
+                <p class="faint tiny wi-envelope" id="wi-envelope"></p>
+                <div id="wi-result" class="wi-result" aria-live="polite" style="margin-top:10px"></div>
+
+                <hr class="rule" style="margin:12px 0">
+                <button class="btn small ghost block" id="btn-matrix" data-perm="policy_whatif">Run full matrix</button>
+                <div id="matrix-result" style="margin-top:9px"></div>
+              </div>
+            </article>
+      </div>
+
+      <article class="clipped panel grow">
+            <div class="panel-head">
+              <div class="title-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-gavel"></use></svg>
+                <h2>Human approval</h2>
+                <span class="count-chip" id="hitl-count">0</span>
+              </div>
+            </div>
+            <div class="panel-scroll" id="hitl-list"></div>
+          </article>
+    </div>
+  </section>
+
+  <!-- Tab 4: Audit trail -->
+  <section class="tab-panel" id="panel-audit" role="tabpanel"
+           aria-labelledby="tab-audit" data-tab="audit" tabindex="0">
+    <div class="audit-grid">
+      <article class="clipped panel grow">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <span class="icon" data-icon="audit" aria-hidden="true"></span>
+            <h2>Chain integrity</h2>
+          </div>
+          <span class="tag info" title="one SHA-256 hash per record, each sealing the previous">SHA-256</span>
+        </div>
+        <div class="panel-body panel-scroll">
+          <div id="audit-verify-result" class="small">--</div>
+          <div class="faint tiny" style="margin-top:5px">head <code id="audit-head">--</code></div>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn small ghost" id="btn-verify" title="re-hash the whole file">
+              <svg class="icon" aria-hidden="true"><use href="#i-file-check-2"></use></svg>Verify
+            </button>
+            <button class="btn small danger" id="btn-tamper" title="mutate a record in memory and re-verify: the demo of tamper-evidence">
+              <svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"></use></svg>Tamper demo
+            </button>
+            <!-- The forensic export belongs here as much as on the stream: this
+                 is the tab where "is this chain intact" is a question somebody
+                 is asking, and the report answers it on its first line. -->
+            <button class="btn small" id="audit-export-incident" type="button"
+                    title="export the selected incident with the chain state at the moment of export">
+              <svg class="icon" aria-hidden="true"><use href="#i-file-down"></use></svg>Forensic report
+            </button>
+          </div>
+          <hr class="rule" style="margin:14px 0">
+          <ul class="audit-notes">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole"></use></svg>
+              <span>Each record carries the hash of the one before it, so removing or editing a line breaks every hash that follows.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-scroll-text"></use></svg>
+              <span>Decisions, escalations, approvals, rejections, provider switches and sign-ins all land here (including the ones a human made).</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-scale"></use></svg>
+              <span>PolicyGuardian verdicts are written before any action is simulated, which is what makes a denial provable after the fact.</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="clipped panel grow">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-scroll-text"></use></svg>
+            <h2>Audit trail</h2>
+            <span class="count-chip" id="audit-count">0</span>
+          </div>
+          <span class="tag info" title="the chain is re-hashed on every read">verified on read</span>
+        </div>
+        <div class="panel-body panel-scroll">
+          <ul class="audit-list" id="audit-list"></ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Tab 5: LLM config & settings -->
+  <section class="tab-panel" id="panel-settings" role="tabpanel"
+           aria-labelledby="tab-settings" data-tab="settings" tabindex="0">
+    <div class="settings-grid">
+      <article class="clipped panel">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-brain-circuit"></use></svg>
+            <h2>Active reasoner</h2>
+          </div>
+          <span class="tag info" id="llm-mode-tag">--</span>
+        </div>
+        <div class="panel-body panel-scroll" id="llm-active">
+          <p class="faint small">Reading <code>/api/llm/health</code>…</p>
+        </div>
+      </article>
+
+      <!-- The configuration form, in the order an operator actually works:
+           which engine, which model, which credential, then prove the thing
+           answers *before* switching the SOC onto it.  Everything here is
+           populated from GET /api/llm/health, so the roster the browser offers
+           is the roster the server accepts. -->
+      <article class="clipped panel">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <span class="icon" data-icon="settings" aria-hidden="true"></span>
+            <h2>Engine configuration</h2>
+          </div>
+          <span class="tag info" id="llm-form-state">reading…</span>
+        </div>
+        <div class="panel-body panel-scroll">
+          <p class="faint tiny" style="margin-top:0">Switching provider is a runtime operation: no restart, no code
+          change, and no effect on the governance layer: PolicyGuardian never calls a model at all.</p>
+
+          <!-- One <fieldset> carries the permission.  A disabled fieldset
+               disables every control inside it natively: the roster, the model
+               picker, the credential field and all three buttons: so a viewer
+               reads the panel but cannot half-fill a form whose Apply button
+               would refuse them anyway. -->
+          <fieldset class="llm-form" data-perm="switch_provider">
+          <div class="radio-cards" id="llm-provider-cards" role="radiogroup" aria-label="Active reasoning provider"></div>
+
+          <div class="form-row">
+            <label for="llm-model-select">Model name</label>
+            <span class="select-wrap grow">
+              <select id="llm-model-select"></select>
+            </span>
+            <input type="text" id="llm-model-custom" class="hidden" autocomplete="off" spellcheck="false"
+                   placeholder="custom model tag" aria-label="Custom model name">
+          </div>
+
+          <div class="form-row">
+            <label for="llm-api-key">API key</label>
+            <span class="input-wrap grow">
+              <svg class="icon" aria-hidden="true"><use href="#i-key-round"></use></svg>
+              <input type="password" id="llm-api-key" autocomplete="new-password" spellcheck="false"
+                     aria-describedby="llm-key-state">
+              <button type="button" class="btn small ghost icon-only" id="btn-llm-eye"
+                      aria-label="show the API key" aria-pressed="false" title="show / hide what you typed">
+                <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+              </button>
+            </span>
+          </div>
+          <p class="faint tiny" id="llm-key-state"></p>
+
+          <div class="actions">
+            <button class="btn small primary" id="btn-llm-apply" data-perm="switch_provider">
+              <svg class="icon" aria-hidden="true"><use href="#i-clipboard-check"></use></svg>Apply configuration
+            </button>
+            <button class="btn small ghost" id="btn-llm-test" data-perm="switch_provider">
+              <svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>Test API connection
+            </button>
+            <button class="btn small ghost" id="btn-llm-forget" data-perm="switch_provider" title="erase the session credential for the selected provider">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>Forget key
+            </button>
+          </div>
+
+          <!-- The probe result.  aria-live so a screen reader hears the verdict
+               without the operator having to hunt for it. -->
+          <div class="probe" id="llm-test-result" role="status" aria-live="polite"></div>
+          </fieldset>
+          <p class="faint tiny" id="provider-hint" style="margin-bottom:0"></p>
+        </div>
+      </article>
+
+      <article class="clipped panel">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+            <h2>Providers &amp; credentials</h2>
+          </div>
+          <span class="tag info" title="presence only: no key material ever reaches the browser">keys: presence only</span>
+        </div>
+        <div class="panel-body panel-scroll" id="llm-catalogue">
+          <p class="faint small">Reading provider catalogue…</p>
+        </div>
+      </article>
+
+      <article class="clipped panel">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-circle-dollar-sign"></use></svg>
+            <h2>Budget &amp; spend</h2>
+          </div>
+        </div>
+        <div class="panel-body panel-scroll" id="llm-budget">
+          <p class="faint small">Reading the ledger…</p>
+        </div>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- External integrations.  Same form discipline as the engine card     -->
+      <!-- above: one <fieldset> carries the permission, so a viewer reads the -->
+      <!-- panel but cannot half-fill a form whose Save button would refuse    -->
+      <!-- them.  A webhook URL is a bearer credential, and it is handled like -->
+      <!-- one: masked in the field, never echoed by the API, never audited.   -->
+      <!-- ================================================================== -->
+      <article class="clipped panel span-2">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+            <h2>External integrations &amp; webhook configuration</h2>
+          </div>
+          <span class="tag info" id="int-state">reading…</span>
+        </div>
+        <div class="panel-body panel-scroll">
+          <p class="faint tiny" style="margin-top:0">
+            Geolocation, abuse reputation, the CISA known-exploited catalogue and the escalation
+            webhook. Every call is bounded by a 2.0 s ceiling and cached in memory; a provider that
+            is down, rate-limited or unreachable degrades to a labelled fallback and never blocks
+            triage. Private addresses are never sent anywhere.
+          </p>
+
+          <div class="int-grid">
+            <section class="int-col">
+              <h3 class="panel-title">Escalation webhook</h3>
+              <fieldset class="int-form" data-perm="manage_integrations">
+                <div class="form-row">
+                  <label for="int-webhook">Webhook URL</label>
+                  <span class="input-wrap grow">
+                    <svg class="icon" aria-hidden="true"><use href="#i-share-2"></use></svg>
+                    <input type="password" id="int-webhook" autocomplete="off" spellcheck="false"
+                           placeholder="https://hooks.slack.com/services/…"
+                           aria-describedby="int-webhook-state">
+                    <button type="button" class="btn small ghost icon-only" id="btn-int-webhook-eye"
+                            aria-label="show the webhook URL" aria-pressed="false"
+                            title="show / hide what you typed">
+                      <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+                    </button>
+                  </span>
+                </div>
+                <p class="faint tiny" id="int-webhook-state"></p>
+                <div class="actions">
+                  <button class="btn small primary" id="btn-int-save-webhook" data-perm="manage_integrations">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clipboard-check"></use></svg>Save webhook
+                  </button>
+                  <button class="btn small ghost" id="btn-int-test-webhook" data-perm="manage_integrations"
+                          title="post one clearly-labelled test message to this URL">
+                    <svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>Send test webhook
+                  </button>
+                  <button class="btn small ghost" id="btn-int-forget-webhook" data-perm="manage_integrations"
+                          title="erase the session webhook URL">
+                    <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>Forget
+                  </button>
+                </div>
+                <div class="probe" id="int-webhook-result" role="status" aria-live="polite"></div>
+              </fieldset>
+
+              <h3 class="panel-title">Reputation credentials</h3>
+              <fieldset class="int-form" data-perm="manage_integrations">
+                <div class="form-row">
+                  <label for="int-key-abuseipdb">AbuseIPDB</label>
+                  <span class="input-wrap grow">
+                    <svg class="icon" aria-hidden="true"><use href="#i-key-round"></use></svg>
+                    <input type="password" id="int-key-abuseipdb" autocomplete="new-password" spellcheck="false"
+                           placeholder="ABUSEIPDB_API_KEY">
+                    <button type="button" class="btn small ghost icon-only" id="btn-int-eye-abuseipdb"
+                            aria-label="show the AbuseIPDB key" aria-pressed="false">
+                      <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+                    </button>
+                  </span>
+                </div>
+                <div class="form-row">
+                  <label for="int-key-virustotal">VirusTotal</label>
+                  <span class="input-wrap grow">
+                    <svg class="icon" aria-hidden="true"><use href="#i-key-round"></use></svg>
+                    <input type="password" id="int-key-virustotal" autocomplete="new-password" spellcheck="false"
+                           placeholder="VIRUSTOTAL_API_KEY">
+                    <button type="button" class="btn small ghost icon-only" id="btn-int-eye-virustotal"
+                            aria-label="show the VirusTotal key" aria-pressed="false">
+                      <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+                    </button>
+                  </span>
+                </div>
+                <p class="faint tiny" id="int-key-state"></p>
+                <div class="actions">
+                  <button class="btn small primary" id="btn-int-save-keys" data-perm="manage_integrations">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clipboard-check"></use></svg>Save credentials
+                  </button>
+                </div>
+              </fieldset>
+            </section>
+
+            <section class="int-col">
+              <h3 class="panel-title">Pings &amp; API status</h3>
+              <fieldset class="int-form" data-perm="manage_integrations">
+                <label class="switch-row" for="int-geo-toggle">
+                  <input type="checkbox" id="int-geo-toggle" role="switch">
+                  <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>IP geolocation</b>
+                    <span class="faint tiny">ip-api.com: no key, country / city / ISP / ASN for public addresses</span>
+                  </span>
+                </label>
+                <div class="actions">
+                  <button class="btn small ghost" id="btn-int-ping" data-perm="manage_integrations"
+                          title="probe ip-api, the KEV catalogue and both reputation vendors">
+                    <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>Ping integrations
+                  </button>
+                  <span class="faint tiny" id="int-ping-age"></span>
+                </div>
+              </fieldset>
+
+              <!-- Filled by renderIntegrationStatus().  Every row states a fact
+                   it can defend: a latency it measured, a count it read, or the
+                   word "cached": never a green dot with nothing behind it. -->
+              <ul class="int-status" id="int-status"></ul>
+              <p class="faint tiny" id="int-status-summary"></p>
+
+              <h3 class="panel-title">What the loop has done</h3>
+              <div class="int-ledger" id="int-ledger"></div>
+            </section>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<!-- Login gate -->
+<div class="overlay" id="view-login" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="clipped modal" id="login-modal">
+    <div class="modal-head">
+      <div class="title-wrap">
+        <svg class="icon icon-lg" aria-hidden="true"><use href="#i-lock-keyhole"></use></svg>
+        <div>
+          <h2 id="login-title">TriageLattice · sign in</h2>
+          <div class="sub">The cockpit and the event stream are authenticated. Role decides what you may do.</div>
+        </div>
+      </div>
+      <span class="mark" aria-hidden="true">
+        <svg class="icon icon-lg"><use href="#i-shield-check"></use></svg>
+      </span>
+    </div>
+    <form id="login-form" novalidate>
+      <div class="modal-body">
+        <div class="login-error" id="login-error" role="alert"></div>
+        <div class="login-field">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" autocomplete="username" autofocus>
+        </div>
+        <div class="login-field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password">
+        </div>
+        <div class="faint tiny">
+          Access tokens last 15 minutes and are refreshed silently from an
+          HttpOnly cookie: you will not be asked again mid-incident.
+          <button type="button" class="btn small ghost" id="login-help" style="margin-left:6px">
+            <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>roles?
+          </button>
+        </div>
+        <div class="demo-creds">
+          <span class="faint tiny" style="align-self:center">demo accounts:</span>
+          <button type="button" class="btn small ghost" data-demo-user="admin" data-demo-pass="admin123">admin</button>
+          <button type="button" class="btn small ghost" data-demo-user="analyst" data-demo-pass="analyst123">analyst</button>
+          <button type="button" class="btn small ghost" data-demo-user="demo" data-demo-pass="demo123">demo (viewer)</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <!-- The presentation path: one click, no typing, full control.  It uses
+             the same seeded admin credentials that are printed above: a
+             demo has to survive a projector, a keyboard with a dead key and
+             somebody's laptop that has never seen this app before.
+             Text-only on purpose: modals.js rewrites button.textContent
+             ("Authenticating…" → "Sign in"), which would delete an inline icon. -->
+        <button type="button" class="btn demo-oneclick" id="login-demo"
+                title="signs in as the seeded admin account: full control for a walkthrough">
+          <svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>
+          One-click demo login
+        </button>
+        <button type="submit" class="btn primary" id="login-submit">Sign in</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== HUMAN ESCALATION =================================
+     The container the whole governance story hangs on: nothing disruptive is
+     applied until a person decides here.  Dark glass overlay, spring entry, and
+     two high-contrast actions: approving a containment *is* the disruptive
+     act, so it carries the coral; declining is the passive one, so it is slate.
+     ====================================================================== -->
+<div class="overlay overlay-escalation" id="hitl-modal" role="dialog" aria-modal="true" aria-labelledby="hitl-title">
+  <div class="clipped modal escalation-modal">
+    <div class="modal-head">
+      <div class="title-wrap">
+        <span class="esc-flag" aria-hidden="true">
+          <svg class="icon icon-lg"><use href="#i-gavel"></use></svg>
+        </span>
+        <div>
+          <div class="esc-eyebrow" id="hitl-eyebrow">Human authorisation required</div>
+          <h2 id="hitl-title">Containment awaiting a decision</h2>
+          <div class="sub" id="hitl-sub">PolicyGuardian refuses to take this decision on its own, and so does the swarm.</div>
+        </div>
+      </div>
+      <button class="close-x" id="hitl-close" aria-label="close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <dl class="hitl-summary">
+        <dt>Proposed action</dt><dd id="hitl-action">--</dd>
+        <dt>Rule that escalated</dt><dd id="hitl-rule">--</dd>
+        <dt>Blast radius</dt><dd id="hitl-blast">--</dd>
+        <dt>Anchor host</dt><dd id="hitl-anchor">--</dd>
+        <dt>Incident</dt><dd id="hitl-incident">--</dd>
+        <dt>Severity</dt><dd id="hitl-severity">--</dd>
+      </dl>
+      <!-- The what-if rehearsal shows the rule diff it was decided from, right
+           where the decision is made; the run-resume modal leaves this empty,
+           because its evidence lives in the incident report behind it. -->
+      <div class="hitl-diff" id="hitl-diff" hidden></div>
+      <div class="hitl-narrative" id="hitl-narrative"></div>
+      <p class="faint tiny" id="hitl-why" style="margin-top:10px"></p>
+      <div class="hitl-note">
+        <label for="hitl-note" class="faint tiny">Operator note (recorded in the audit chain)</label>
+        <textarea id="hitl-note" placeholder="Why are you approving or denying this?"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot escalation-actions">
+      <button class="btn small ghost" id="hitl-audit">
+        <svg class="icon" aria-hidden="true"><use href="#i-book-open"></use></svg>Show last audit records
+      </button>
+      <span class="esc-spacer"></span>
+      <!-- data-perm: applyRoleGating() disables both for a role that cannot
+           decide, so the modal can never offer an action the API will 403. -->
+      <!-- Labels are the two answers a human can give, in the imperative:
+           authorising *is* the disruptive act (coral), refusing is the passive
+           one (muted zinc).  Deliberately the same two words for a paused run
+           and for a what-if rehearsal: the operator should not have to learn
+           two vocabularies for one decision. -->
+      <button class="btn reject-escalation" id="hitl-deny" data-perm="decide_escalations">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield-x"></use></svg>REJECT &amp; OVERRIDE
+      </button>
+      <button class="btn approve-containment" id="hitl-approve" data-perm="decide_escalations">
+        <svg class="icon" aria-hidden="true"><use href="#i-hand"></use></svg>AUTHORIZE CONTAINMENT
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== INCIDENT DRAWER ================================= -->
+<!-- The hotkey card is generated from `HOTKEYS` in hotkeys.js, so the list a
+     user reads cannot drift from the list the code implements. -->
+<div class="overlay overlay-hotkeys" id="hotkeys-overlay" role="dialog" aria-modal="true"
+     aria-labelledby="hotkeys-title" aria-hidden="true">
+  <div class="modal clipped narrow">
+    <div class="modal-head">
+      <div>
+        <div class="esc-eyebrow">Operator</div>
+        <h2 id="hotkeys-title">Keyboard</h2>
+      </div>
+      <button class="close-x" data-hotkeys-close aria-label="close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <dl class="hotkey-list" id="hotkey-list"></dl>
+      <p class="faint tiny" style="margin-top:12px">
+        Hotkeys are ignored while you are typing in a field, and the decision keys
+        only work while an escalation is on screen.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="clipped modal wide">
+    <div class="modal-head">
+      <div>
+        <h2 id="drawer-title">Incident</h2>
+        <div class="sub">Report, competing hypotheses, governance decisions and the agent trace.</div>
+      </div>
+      <div class="actions">
+        <button class="btn small ghost" id="drawer-export-json"
+                title="the same evidence as JSON, for a ticket or a script">JSON</button>
+        <button class="btn small ghost" id="drawer-export-md"
+                title="the narrative the swarm wrote, as Markdown">Markdown</button>
+        <button class="btn small" id="drawer-export">
+          <svg class="icon" aria-hidden="true"><use href="#i-file-down"></use></svg>Export .md
+        </button>
+        <button class="close-x" id="drawer-close" aria-label="close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<script src="/static/vendor/d3.min.js"></script>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

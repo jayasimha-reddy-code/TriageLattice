@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64" role="img" aria-label="TriageLattice">
+  <!-- The TriageLattice vector mark.
+       Same geometry as IconMark() in static/js/icons.js — the forge hexagon
+       around the sentinel lens — drawn at a heavier stroke because a 16px
+       favicon needs more ink than the 20px header mark, and no gradient,
+       because the studio palette has no decorative gradient left in it. -->
+  <rect width="24" height="24" rx="5.4" fill="#090A0F"/>
+  <g fill="none" stroke="#6366F1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.6 19.2 7.75v8.5L12 20.4 4.8 16.25v-8.5Z"/>
+    <path d="M12 8.1c2.25 2.1 2.25 5.7 0 7.8-2.25-2.1-2.25-5.7 0-7.8Z"/>
+  </g>
+</svg>

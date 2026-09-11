@@ -1,0 +1,61 @@
+{
+  "package": "three",
+  "version": "0.166.1",
+  "registry": "https://registry.npmjs.org/three",
+  "core": "three.module.min.js",
+  "note": "Bare 'three' specifiers in addons/ are rewritten to a relative path by tools/vendor_three.py, because the CSP (script-src 'self') forbids the inline import map that would otherwise resolve them.",
+  "files": {
+    "LICENSE": {
+      "bytes": 1081,
+      "sha256": "4c40a1ef62450b85"
+    },
+    "addons/controls/OrbitControls.js": {
+      "bytes": 32270,
+      "sha256": "a7a6d0cf49978620"
+    },
+    "addons/postprocessing/EffectComposer.js": {
+      "bytes": 4671,
+      "sha256": "9936afeb9cf7743a"
+    },
+    "addons/postprocessing/MaskPass.js": {
+      "bytes": 2231,
+      "sha256": "328cf7db0da5d9be"
+    },
+    "addons/postprocessing/OutputPass.js": {
+      "bytes": 2544,
+      "sha256": "8553d84f99ecd977"
+    },
+    "addons/postprocessing/Pass.js": {
+      "bytes": 1726,
+      "sha256": "52f4a298d2ab39c5"
+    },
+    "addons/postprocessing/RenderPass.js": {
+      "bytes": 1961,
+      "sha256": "a1c25299b448b8ad"
+    },
+    "addons/postprocessing/ShaderPass.js": {
+      "bytes": 1596,
+      "sha256": "e1127e62e93a6291"
+    },
+    "addons/postprocessing/UnrealBloomPass.js": {
+      "bytes": 12426,
+      "sha256": "22b95440b70ce58b"
+    },
+    "addons/shaders/CopyShader.js": {
+      "bytes": 571,
+      "sha256": "4e3346db194db56a"
+    },
+    "addons/shaders/LuminosityHighPassShader.js": {
+      "bytes": 1212,
+      "sha256": "8f0e847eeecb23a0"
+    },
+    "addons/shaders/OutputShader.js": {
+      "bytes": 1499,
+      "sha256": "749b0c6db135541d"
+    },
+    "three.module.min.js": {
+      "bytes": 682185,
+      "sha256": "54f21cfd2d0251ad"
+    }
+  }
+}

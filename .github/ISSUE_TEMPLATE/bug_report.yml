@@ -1,0 +1,37 @@
+name: Bug report
+description: Report behavior that differs from what you expected
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      description: Run `git rev-parse --short HEAD` if you are working from a clone.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and Python version
+      placeholder: Windows 11, Python 3.11.9
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the command, replay scenario, or dashboard action and any settings you changed.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or traceback
+      description: Remove credentials, private network data, and incident details before posting.
+      render: text

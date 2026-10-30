@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-15T17:30:00.000Z" agent="Mozilla/5.0" version="24.0.0" type="device">
+  <diagram id="triagelattice-architecture" name="TriageLattice Architecture">
+    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1010" background="#ffffff" math="0" shadow="0">
+      <root>
+<mxCell id="0" />
+<mxCell id="1" parent="0" />
+
+    <mxCell id="cell_2" value="&lt;b&gt;ARCHITECTURAL PARADIGM:&lt;/b&gt; &amp;#160;• Detection is Statistical / ML &amp;#160;&amp;#160;&amp;#160;&amp;#160;• Reasoning is Probabilistic (Swarm) &amp;#160;&amp;#160;&amp;#160;&amp;#160;&lt;font color='#b91c1c'&gt;&lt;b&gt;• Authorisation is Deterministic (PolicyGuardian)&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="20" y="15" width="1160" height="34" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_3" value="&lt;b&gt;TIER 1: Telemetry Ingestion &amp;amp; Topology Representation&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0f172a;align=left;verticalAlign=top;spacingLeft=15;spacingTop=8;" vertex="1" parent="1">
+      <mxGeometry x="20" y="60" width="1160" height="150" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_4" value="&lt;b&gt;Suricata EVE Telemetry Stream&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• Ingestion: live UNIX socket, tail, replay&lt;br&gt;• Scenario datasets (25x–600x clock replay)&lt;br&gt;• Normalizes EVE alerts, DNS, flow telemetry&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="35" y="95" width="355" height="100" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_5" value="&lt;b&gt;Asset &amp;amp; Threat Intelligence&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• RFC1918 host asset registry &amp;amp; tags&lt;br&gt;• Protected asset tags (domain controllers)&lt;br&gt;• CISA KEV feed mirror (local zero-egress match)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="415" y="95" width="370" height="100" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_6" value="&lt;b&gt;Dynamic Topology Graph&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• NetworkX graph with decay (0.995)&lt;br&gt;• PageRank structural host centrality&lt;br&gt;• Hop distance blast-radius metric (max 4,000 nodes)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="810" y="95" width="355" height="100" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_7" value="&lt;b&gt;TIER 2: Subsystem 1 — Predictive Engine (Statistical &amp;amp; Unsupervised ML)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0f172a;align=left;verticalAlign=top;spacingLeft=15;spacingTop=8;" vertex="1" parent="1">
+      <mxGeometry x="20" y="230" width="1160" height="160" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_8" value="Network Telemetry &amp; Graph Flow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2563eb;strokeWidth=1.5;fontSize=10;fontColor=#1e40af;fontStyle=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cell_3" target="cell_7">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_9" value="&lt;b&gt;Feature Extractor&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• 12 host metrics (300 s window)&lt;br&gt;• Egress asymmetry &amp;amp; unique peers&lt;br&gt;• Port entropy &amp;amp; fanout rate&lt;br&gt;• &lt;b&gt;Beacon arrival regularity&lt;/b&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="35" y="265" width="265" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_10" value="&lt;b&gt;Isolation Forest Detector&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• Unsupervised host scoring&lt;br&gt;• 120 decision estimators&lt;br&gt;• Dynamic quantile (q ≥ 0.93)&lt;br&gt;• Warm-up: ≥ 60 host events&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="325" y="265" width="265" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_11" value="&lt;b&gt;MITRE ATT&amp;amp;CK Mapper&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• Deterministic signature rules&lt;br&gt;• 23 ATT&amp;amp;CK techniques cataloged&lt;br&gt;• Kill-chain tactical progression&lt;br&gt;• Reproducible severity map&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="615" y="265" width="265" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_12" value="&lt;b&gt;DBSCAN &amp;amp; Salience Gate&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• 3D metric: time × hops × sev&lt;br&gt;• &lt;b&gt;~24:1 alert compression&lt;/b&gt;&lt;br&gt;• Salience admission filter&lt;br&gt;• Suppresses benign bursts&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="905" y="265" width="260" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_13" value="&lt;b&gt;TIER 3: Subsystem 2 — Multi-Role Agentic Triage Swarm (LangGraph State Machine)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#1e3a8a;align=left;verticalAlign=top;spacingLeft=15;spacingTop=8;" vertex="1" parent="1">
+      <mxGeometry x="20" y="415" width="1160" height="310" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_14" value="Salient Incident Clusters (~24:1 Compressed)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2563eb;strokeWidth=1.5;fontSize=10;fontColor=#1e40af;fontStyle=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cell_7" target="cell_13">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_15" value="&lt;b&gt;1. AlertNormalizer&lt;/b&gt; &lt;span style='font-size:9px; background:#f1f5f9; padding:2px 4px; border:1px solid #cbd5e1; border-radius:3px;'&gt;Deterministic&lt;/span&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px;'&gt;• Deduplicates burst alerts in batch&lt;br&gt;• Masks RFC1918 IPs to asset tags (ws-07)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#93c5fd;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=6;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="35" y="450" width="355" height="72" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_16" value="&lt;b&gt;2. ThreatIntelEnricher&lt;/b&gt; &lt;span style='font-size:9px; background:#f1f5f9; padding:2px 4px; border:1px solid #cbd5e1; border-radius:3px;'&gt;Deterministic&lt;/span&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px;'&gt;• SQLite TTL reputation cache&lt;br&gt;• Strict privacy: zero RFC1918 egress&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#93c5fd;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=6;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="420" y="450" width="360" height="72" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_17" value="&lt;b&gt;3. CorrelationAnalyst&lt;/b&gt; &lt;span style='font-size:9px; background:#eff6ff; padding:2px 4px; border:1px solid #3b82f6; border-radius:3px; color:#1d4ed8;'&gt;LLM Agent&lt;/span&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px;'&gt;• Synthesises multi-stage attack narrative&lt;br&gt;• Evaluates kill-chain progression&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=6;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="810" y="450" width="355" height="72" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_15" target="cell_16">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_16" target="cell_17">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_20" value="&lt;b&gt;4. HypothesisGenerator&lt;/b&gt; &lt;span style='font-size:9px; background:#eff6ff; padding:2px 4px; border:1px solid #3b82f6; border-radius:3px; color:#1d4ed8;'&gt;LLM Agent&lt;/span&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px;'&gt;• Generates ≥ 2 competing hypotheses&lt;br&gt;• Highlights explicit evidence gaps &amp;amp; contradictions&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=6;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="810" y="540" width="355" height="76" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_17" target="cell_20">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_22" value="&lt;b&gt;5. VerdictAgent&lt;/b&gt; &lt;span style='font-size:9px; background:#eff6ff; padding:2px 4px; border:1px solid #2563eb; border-radius:3px; color:#1d4ed8;'&gt;LLM Agent&lt;/span&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px;'&gt;• Decides status (ESCALATE / CONTAIN / MONITOR)&lt;br&gt;• Proposes strict JSON containment action&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=6;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="420" y="540" width="360" height="76" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_20" target="cell_22">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_24" value="&lt;b&gt;6. PolicyGuardian (Sole Authoriser)&lt;/b&gt; &lt;span style='font-size:9px; background:#ffedd5; padding:2px 4px; border:1px solid #ea580c; border-radius:3px; color:#c2410c;'&gt;Deterministic&lt;/span&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px; color:#7c2d12;'&gt;• 12 deterministic rules; non-LLM, fail-closed validation&lt;br&gt;• Evaluates action blast radius, asset tags, change windows&lt;br&gt;• &lt;b&gt;Strict boundary: LLM proposals cannot bypass policy&lt;/b&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=1.8;fontFamily=Helvetica;fontSize=11;fontColor=#9a3412;verticalAlign=top;spacingTop=6;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="35" y="535" width="355" height="86" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_22" target="cell_24">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_26" value="DENY: rule feedback (max 3 retries)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#dc2626;strokeWidth=1.5;fontSize=9;fontColor=#dc2626;fontStyle=1;endArrow=block;endFill=1;dashed=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cell_24" target="cell_22">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="212" y="527" />
+          <mxPoint x="600" y="527" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <mxCell id="cell_27" value="&lt;b&gt;7. Explainer Agent&lt;/b&gt; &lt;span style='font-size:9px; background:#eff6ff; padding:2px 4px; border:1px solid #3b82f6; border-radius:3px; color:#1d4ed8;'&gt;LLM Agent&lt;/span&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px;'&gt;• Plain-English incident post-mortem report&lt;br&gt;• Maps observed activity to ATT&amp;amp;CK matrix&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#3b82f6;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=6;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="35" y="635" width="355" height="74" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_24" target="cell_27">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_29" value="&lt;b&gt;Triage runners&lt;/b&gt;&lt;br&gt;&lt;div style='text-align:left; font-size:10px; margin-top:4px; line-height:1.4;'&gt;• Primary: LangGraph asynchronous state machine with state checkpoints&lt;br&gt;• Fallback: offline deterministic runner producing identical decision schemas and audit records&lt;br&gt;• Both runners use the same policy rules and decision schema&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=6;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+      <mxGeometry x="420" y="635" width="745" height="74" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_30" value="&lt;b&gt;TIER 4: Governance Gateways, Cryptographic Auditing &amp;amp; Operator Cockpit&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0f172a;align=left;verticalAlign=top;spacingLeft=15;spacingTop=8;" vertex="1" parent="1">
+      <mxGeometry x="20" y="760" width="1160" height="175" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_31" value="&lt;b&gt;Human-in-the-Loop Gate&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#fde68a;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4; color:#78350f;'&gt;• Suspends run on ESCALATE&lt;br&gt;• Blast radius &amp;gt; threshold&lt;br&gt;• Web cockpit approval modal&lt;br&gt;• &lt;b&gt;Duplicate decisions folded&lt;/b&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#92400e;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="35" y="800" width="265" height="120" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_32" value="&lt;b&gt;Safe Action Executor&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#bbf7d0;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4; color:#14532d;'&gt;• Simulation-first execution&lt;br&gt;• ISOLATE / BLOCK / RESTART&lt;br&gt;• Safe fallback: MONITOR action&lt;br&gt;• Dynamic topology updates&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#14532d;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="325" y="800" width="265" height="120" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_33" value="&lt;b&gt;Audit Ledger (SHA-256)&lt;/b&gt; &lt;span style='font-size:9px; background:#dcfce7; padding:2px 4px; border:1px solid #16a34a; border-radius:3px; color:#15803d;'&gt;Tamper-Proof&lt;/span&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• Append-only JSONL hash chain&lt;br&gt;• Hashes proposals &amp;amp; reviews&lt;br&gt;• Cryptographic parent hash&lt;br&gt;• Standalone CLI validation&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="615" y="800" width="265" height="120" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_34" value="&lt;b&gt;Operator Cockpit &amp;amp; API&lt;/b&gt;&lt;br&gt;&lt;hr size='1' style='border-color:#cbd5e1;'/&gt;&lt;div style='text-align:left; font-size:10px; line-height:1.4;'&gt;• FastAPI REST (51 routes)&lt;br&gt;• Argon2id + HttpOnly cookies&lt;br&gt;• WebSocket telemetry bus&lt;br&gt;• 2D DAG &amp;amp; 3D Threat Graph&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#1e40af;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+      <mxGeometry x="905" y="800" width="260" height="120" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_35" value="ESCALATE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d97706;strokeWidth=1.5;fontSize=10;fontColor=#d97706;fontStyle=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cell_24" target="cell_31">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="140" y="630" />
+          <mxPoint x="140" y="800" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <mxCell id="cell_36" value="APPROVE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16a34a;strokeWidth=1.5;fontSize=10;fontColor=#16a34a;fontStyle=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cell_24" target="cell_32">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="320" y="625" />
+          <mxPoint x="320" y="745" />
+          <mxPoint x="457" y="745" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <mxCell id="cell_37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#16a34a;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_31" target="cell_32">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_32" target="cell_33">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_39" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2563eb;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" parent="1" source="cell_33" target="cell_34">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="cell_40" value="&lt;b&gt;LOCAL REPLAY&lt;/b&gt; &amp;#160;• Local dashboard assets &amp;#160;&amp;#160;&amp;#160;&amp;#160;• Deterministic non-LLM authorisation &amp;#160;&amp;#160;&amp;#160;&amp;#160;• Replay needs no API keys" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0f172a;align=center;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="20" y="950" width="1160" height="34" as="geometry" />
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
